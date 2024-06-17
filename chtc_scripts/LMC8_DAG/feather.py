@@ -30,76 +30,71 @@ beam_file = args.beam_file
 sd_file_name = args.sd_file_name
 
 ## make list to iterate over
-fits_list = [file_name, sd_file_name]
+fits_list = [file_name, sd_file_name, beam_file]
 casa_image_list = []
 
 def main():
-
 	## import fits 
 	for fits in fits_list:
 		importfits_params = {
-			'imagename':fits.replace('.fits', '.im'),
+			'imagename':'%s.im' % fits,
 			'fitsimage':fits}
 		importfits(**importfits_params)
-		casa_image_list.append(fits.replace('.fits', '.im'))
+
+	## convert ASKAP-only cube from TOPOCENTRIC to LSRK
+	imreframe_params = {
+		'imagename':'%s.im' % fits_list[0],
+		'output':'%s.im.lsrk' % fits_list[0],
+		'outframe':'lsrk'
+	}
+	imreframe(**imreframe_params)
 	
 	## smooth input askap image to 30''
 	imsmooth_params = {
-		'imagename':casa_image_list[0],
+		'imagename':'%s.im.lsrk' % fits_list[0],
 		'major':'30arcsec',
 		'minor':'30arcsec',
 		'pa':'0deg',
 		'targetres':True,
-		'outfile':'%s' % casa_image_list[0].replace('.im', '.imsmooth.pbc')}
-1315
+		'outfile':'%s.im.lsrk.imsmooth.pbc' % fits_list[0]}
 	imsmooth(**imsmooth_params)
 
 	## remove stokes axis in beam cube
-	beam_file_imsub = '%s.imsub' % beam_file
 	imsubimage_params = {
-		'imagename':beam_file,
-		'outfile':beam_file_imsub,
+		'imagename':'%s.im' % fits_list[2],
+		'outfile':'%s.im.bm' % fits_list[2],
 		'dropdeg':True,
 		'overwrite':True}
 	imsubimage(**imsubimage_params)
 
-	## correct for primary beam 
-	askap_image_list = [casa_image_list[0].replace('.im', '.imsmooth'), beam_file_imsub]
-	immath_params = {
-		'imagename':askap_image_list, 
-		'outfile':casa_image_list[0].replace('.im', '.imsmooth.pbc'),
-		'expr':'IM0/(IM1/max(IM1))',
-		'imagemd':askap_image_list[0]}
-	#immath(**immath_params)
-
 	## regrid single dish data
 	regrid_params = {
-		'imagename': casa_image_list[1],
-		'output': casa_image_list[1].replace('.im', '.regrid'),
-		'template':casa_image_list[0].replace('.im', '.imsmooth.pbc')}
+		'imagename':'%s.im' % fits_list[1],
+		'output': '%s.im.regrid' % fits_list[1],
+		'template':'%s.im.lsrk.imsmooth.pbc' % fits_list[0]}
 	imregrid(**regrid_params)
 
 	## run feather
 	feather_params = {
-		'highres':casa_image_list[0].replace('.im', '.imsmooth.pbc'),
-		'lowres':casa_image_list[1].replace('.im', '.regrid'),
+		'highres':'%s.im.lsrk.imsmooth.pbc' % fits_list[0],
+		'lowres':'%s.im.regrid' % fits_list[1],
 		'sdfactor':1.0,
 		'imagename':out_file}
 	feather(**feather_params)
 
     ## run immath again to mask out pixels outside primary beam area
-    mask_list = [out_file, beam_file_imsub] 
+    mask_list = [out_file, '%s.im.bm' % fits_list[2]] 
     immath_mask_params = {
         'imagename': mask_list,
-        'outfile': out_file+'.clipped',
+        'outfile': '%s.clipped' % out_file,
         'expr': 'iif(IM1 > 0.05, IM0, 0.0)',
-        'imagemd':askap_image_list[0]}
+        'imagemd':fits_list[0]}
     immath(**immath_mask_params)
 
     ## exportfits
-	final_cube_name = '%s.fits' % (out_file + '.clipped')
+	final_cube_name = '%s.fits' % ('%s.clipped' % out_file)
 	exportfits_params = {
-		'imagename':out_file + '.clipped',
+		'imagename':'%s.clipped' % out_file,
 		'fitsimage':final_cube_name,
 		'dropdeg':True,
 		'dropstokes':True,

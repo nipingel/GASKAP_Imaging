@@ -33,14 +33,9 @@ fi
 ## untar
 tar -xvf /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities/${root_file_name}_chan${chan}.tar --directory .
 
-## convert from FITS to CASA image format for combination
-casa -c importfits.py -f ${root_file_name}_chan${chan}-${file_suffix}.fits -e "im"
-casa -c importfits.py -f ${root_file_name}_chan${chan}-beam.fits -e "bm"
-
-
 ## move image and pb fits files to designated directory
-mv ${root_file_name}_chan${chan}-${file_suffix}.im /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities/${image_output_name}
-mv ${root_file_name}_chan${chan}-beam.bm /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities/${beam_output_name}
+mv ${root_file_name}_chan${chan}-${file_suffix}.fits /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities/${image_output_name}
+mv ${root_file_name}_chan${chan}-beam.fits /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities/${beam_output_name}
 
 ## clean up
 rm -rf ${root_file_name}_chan${chan}*

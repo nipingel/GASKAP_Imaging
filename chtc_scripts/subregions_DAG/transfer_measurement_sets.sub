@@ -15,7 +15,7 @@ log = transfer_ms_files$(Process).log
 #  $(Process) will be a integer number for each job, starting with "0"
 #  and increasing for the relevant number of jobs.
 executable = transfer_measurement_sets.sh
-arguments = $(ms_link) $(sbid)
+arguments = $(ms_link) 10941_10944
 output = transfer_ms_files_$(Process).out
 error = transfer_ms_files_$(Process).err
 

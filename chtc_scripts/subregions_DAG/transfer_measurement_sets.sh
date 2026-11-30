@@ -12,5 +12,4 @@ mkdir -p /projects/vla-processing/GASKAP-HI/measurement_sets/${sbid}
 cd /projects/vla-processing/GASKAP-HI/measurement_sets/${sbid}
 
 ## use wget to download link
-#wget -c --content-disposition $1
 wget --content-disposition ${file_url}

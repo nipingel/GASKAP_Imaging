@@ -110,9 +110,9 @@
 ## - root_file_name: root of file name
 ## output:
 ## - untarred casa image files
-JOB H untar_images.sub
-VARS H sbid="38466" start_chan="300" suffix="image-pb" root_file_name="GASKAP_SB38466"
-PARENT H CHILD I
+## JOB H untar_images.sub
+## VARS H sbid="38466" start_chan="300" suffix="image-pb" root_file_name="GASKAP_SB38466"
+## PARENT H CHILD I
 
 ## COMBINE
 ## combine images cleaned images or primary beam patterns
@@ -126,8 +126,8 @@ PARENT H CHILD I
 ## - output_name: name of output file
 ## output:
 ## - combined cube
-JOB I fitsconcat.sub
-VARS I sbid="38466" suffix="image-pb" root_file_name="GASKAP_SB38466" output_name="LMC8_SB38466_askap_Jy"
+## JOB I fitsconcat.sub
+## VARS I sbid="38466" suffix="image-pb" root_file_name="GASKAP_SB38466" output_name="LMC8_SB38466_askap_Jy"
 ## PARENT I CHILD J
 
 ## PRIMARY BEAM CORRECT, SMOOTH, FEATHER, AND MASK
@@ -142,5 +142,5 @@ VARS I sbid="38466" suffix="image-pb" root_file_name="GASKAP_SB38466" output_nam
 ## - sd_file_name: name of input single dish file
 ## output:
 ## - final primary beam corrected, smoothed, feathered, and masked cube
-## JOB J feather.sub
-##VARS J sbid="38466" file_name="LMC8_SB38466_askap_Jy-image-pb.fits" beam_cube_name="LMC8_SB38466_askap_Jy-beam.fits" output_name="LMC8_SB38466_askap_parkes_PBC_Jy" sd_file_name="GASS_LMC8_Jy.fits"
+JOB J feather.sub
+VARS J sbid="38466" file_name="LMC8_SB38466_askap_Jy-image-pb.fits" beam_cube_name="LMC8_SB38466_askap_Jy-beam.fits" output_name="LMC8_SB38466_askap_parkes_PBC_Jy" sd_file_name="GASS_LMC8_Jy.fits"

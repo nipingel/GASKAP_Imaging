@@ -19,8 +19,8 @@ docker_image = nipingel/casa:latest
 executable = feather_mw.sh
 arguments = $(sbid) $(file_name) $(output_name) $(beam_cube_name) $(sd_file_name)
 log = produce_final_image.log
-output = produce_final_image.out
-error = produce_final_image.err
+output = produce_final_image_mw.out
+error = produce_final_image_mw.err
 
 # Specify that HTCondor should transfer files to and from the
 #  computer where each job runs. The last of these lines *would* be

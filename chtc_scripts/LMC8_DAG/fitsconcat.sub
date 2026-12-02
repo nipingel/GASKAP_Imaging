@@ -17,7 +17,7 @@ log = collate_images_mag_$(Process).log
 #  and increasing for the relevant number of jobs.
 
 ## set output variable names
-executable = combine_images.sh
+executable = fitsconcat.sh
 arguments = $(sbid) $(suffix) $(output_name) $(Process)
 output = collate_images_mag_$(Process).out
 error = collate_images_mag_$(Process).err
@@ -30,7 +30,7 @@ Requirements=(Target.HasCHTCStaging == true)
 
 # Tell HTCondor what amount of compute resources
 #  each job will need on the computer where it runs.
-transfer_input_files = combine_images.sh, combine_images.py
+transfer_input_files = fitsconcat.sh, fitsconcat.py
 request_cpus = 1
 request_memory = 100GB
 request_disk = 20GB

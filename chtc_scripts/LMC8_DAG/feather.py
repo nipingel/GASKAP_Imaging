@@ -39,7 +39,7 @@ def main():
 		importfits_params = {
 			'imagename':'%s.im' % fits,
 			'fitsimage':fits}
-		importfits(**importfits_params)
+		#importfits(**importfits_params)
 
 	## convert ASKAP-only cube from TOPOCENTRIC to LSRK
 	imreframe_params = {
@@ -47,7 +47,7 @@ def main():
 		'output':'%s.im.lsrk' % fits_list[0],
 		'outframe':'lsrk'
 	}
-	imreframe(**imreframe_params)
+	## imreframe(**imreframe_params)
 	
 	## smooth input askap image to 30''
 	imsmooth_params = {
@@ -57,7 +57,7 @@ def main():
 		'pa':'0deg',
 		'targetres':True,
 		'outfile':'%s.im.lsrk.imsmooth.pbc' % fits_list[0]}
-	imsmooth(**imsmooth_params)
+	## imsmooth(**imsmooth_params)
 
 	## remove stokes axis in beam cube
 	imsubimage_params = {
@@ -65,36 +65,36 @@ def main():
 		'outfile':'%s.im.bm' % fits_list[2],
 		'dropdeg':True,
 		'overwrite':True}
-	imsubimage(**imsubimage_params)
+	## imsubimage(**imsubimage_params)
 
 	## regrid single dish data
 	regrid_params = {
 		'imagename':'%s.im' % fits_list[1],
 		'output': '%s.im.regrid' % fits_list[1],
-		'template':'%s.im.lsrk.imsmooth.pbc' % fits_list[0]}
+		'template':'%s.im.lsrk.imsmooth.pbc.imsub' % fits_list[0]}
 	imregrid(**regrid_params)
 
 	## run feather
 	feather_params = {
-		'highres':'%s.im.lsrk.imsmooth.pbc' % fits_list[0],
+		'highres':'%s.im.lsrk.imsmooth.pbc.imsub' % fits_list[0],
 		'lowres':'%s.im.regrid' % fits_list[1],
 		'sdfactor':1.0,
 		'imagename':out_file}
 	feather(**feather_params)
 
-    ## run immath again to mask out pixels outside primary beam area
-    mask_list = [out_file, '%s.im.bm' % fits_list[2]] 
-    immath_mask_params = {
-        'imagename': mask_list,
-        'outfile': '%s.clipped' % out_file,
-        'expr': 'iif(IM1 > 0.05, IM0, 0.0)',
-        'imagemd':fits_list[0]}
-    immath(**immath_mask_params)
+	## run immath again to mask out pixels outside primary beam area
+	mask_list = [out_file, '%s.im.bm' % fits_list[2]] 
+	immath_mask_params = {
+		'imagename': mask_list,
+		'outfile': '%s.clipped' % out_file,
+		'expr': 'iif(IM1 > 0.05, IM0, 0.0)',
+		'imagemd':fits_list[0]}
+	## immath(**immath_mask_params)
 
-    ## exportfits
-	final_cube_name = '%s.fits' % ('%s.clipped' % out_file)
+	## exportfits
+	final_cube_name = '%s.fits' % out_file
 	exportfits_params = {
-		'imagename':'%s.clipped' % out_file,
+		'imagename':out_file,
 		'fitsimage':final_cube_name,
 		'dropdeg':True,
 		'dropstokes':True,

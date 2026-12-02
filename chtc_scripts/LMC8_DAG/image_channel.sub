@@ -43,4 +43,5 @@ request_memory = 10GB
 request_disk = 22GB
 #
 # Tell HTCondor to run 700 instances of our job:
-queue chan from leftover_channels.txt
+#queue chan from leftover_channels.txt
+queue 1

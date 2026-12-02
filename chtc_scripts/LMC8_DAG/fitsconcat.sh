@@ -13,9 +13,13 @@ output_name=$3
 process_num=$4
 beam_suffix="beam"
 
+## set up python env
+source /miniconda3/etc/profile.d/conda.sh
+conda activate astro_env
+
 ## change working directory to staging area
-mv fitsconcat.py /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities
-cd /projects/vla-processing/GASKAP-HI/images/${sbid}/magellanic_velocities
+mv fitsconcat.py /projects/vla-processing/GASKAP-HI/images/${sbid}/mw_velocities
+cd /projects/vla-processing/GASKAP-HI/images/${sbid}/mw_velocities
 
 ## decide which casa call to make (beam pattern cube or image cube)
 ## beam pattern

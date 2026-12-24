@@ -64,11 +64,13 @@ def main():
 	imsubimage(**imsubimage_params)
 
 	## correct for primary beam 
+	## ASKAPsoft visibilities have I = XX + YY, but WSClean images (XX + YY)/2, so the ASKAP image
+	## holds half the flux. Double it to match the single dish (not if fix_ms_corrs has scaled the sets)
 	askap_image_list = [casa_image_list[0].replace('.im', '.imsmooth'), beam_file_imsub]
 	immath_params = {
 		'imagename':askap_image_list, 
 		'outfile':casa_image_list[0].replace('.im', '.imsmooth.pbc'),
-		'expr':'IM0/(IM1/max(IM1))',
+		'expr':'2.0*IM0/(IM1/max(IM1))',
 		'imagemd':askap_image_list[0]}
 	immath(**immath_params)
 

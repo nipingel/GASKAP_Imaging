@@ -100,9 +100,17 @@ def main():
 		'template':casa_image_list[0].replace('.im', '.imsmooth.pbc')}
 	imregrid(**regrid_params)
 
+	## ASKAPsoft visibilities have I = XX + YY, but WSClean images (XX + YY)/2, so the ASKAP image
+	## holds half the flux. Double it to match the single dish (not if fix_ms_corrs has scaled the sets)
+	stokes_i_params = {
+		'imagename':casa_image_list[0].replace('.im', '.imsmooth.pbc'),
+		'outfile':casa_image_list[0].replace('.im', '.imsmooth.pbc.stokesI'),
+		'expr':'2.0*IM0'}
+	immath(**stokes_i_params)
+
 	## run feather
 	feather_params = {
-		'highres':casa_image_list[0].replace('.im', '.imsmooth.pbc'),
+		'highres':casa_image_list[0].replace('.im', '.imsmooth.pbc.stokesI'),
 		'lowres':casa_image_list[1].replace('.im', '.regrid'),
 		'sdfactor':1.0,
 		'imagename':out_file}

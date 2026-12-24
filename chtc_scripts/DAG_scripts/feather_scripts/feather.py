@@ -74,24 +74,32 @@ def main():
 		'template':'%s.im.lsrk.imsmooth.pbc' % fits_list[0]}
 	imregrid(**regrid_params)
 
+	## ASKAPsoft visibilities have I = XX + YY, but WSClean images (XX + YY)/2, so the ASKAP image
+	## holds half the flux. Double it to match the single dish (not if fix_ms_corrs has scaled the sets)
+	stokes_i_params = {
+		'imagename':'%s.im.lsrk.imsmooth.pbc' % fits_list[0],
+		'outfile':'%s.im.lsrk.imsmooth.pbc.stokesI' % fits_list[0],
+		'expr':'2.0*IM0'}
+	immath(**stokes_i_params)
+
 	## run feather
 	feather_params = {
-		'highres':'%s.im.lsrk.imsmooth.pbc' % fits_list[0],
+		'highres':'%s.im.lsrk.imsmooth.pbc.stokesI' % fits_list[0],
 		'lowres':'%s.im.regrid' % fits_list[1],
 		'sdfactor':1.0,
 		'imagename':out_file}
 	feather(**feather_params)
 
-    ## run immath again to mask out pixels outside primary beam area
-    mask_list = [out_file, '%s.im.bm' % fits_list[2]] 
-    immath_mask_params = {
-        'imagename': mask_list,
-        'outfile': '%s.clipped' % out_file,
-        'expr': 'iif(IM1 > 0.05, IM0, 0.0)',
-        'imagemd':fits_list[0]}
-    immath(**immath_mask_params)
+	## run immath again to mask out pixels outside primary beam area
+	mask_list = [out_file, '%s.im.bm' % fits_list[2]] 
+	immath_mask_params = {
+		'imagename': mask_list,
+		'outfile': '%s.clipped' % out_file,
+		'expr': 'iif(IM1 > 0.05, IM0, 0.0)',
+		'imagemd':fits_list[0]}
+	immath(**immath_mask_params)
 
-    ## exportfits
+	## exportfits
 	final_cube_name = '%s.fits' % ('%s.clipped' % out_file)
 	exportfits_params = {
 		'imagename':'%s.clipped' % out_file,

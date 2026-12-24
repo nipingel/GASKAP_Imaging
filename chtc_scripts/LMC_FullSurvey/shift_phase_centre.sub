@@ -19,7 +19,7 @@ executable = shift_phase_centre.sh
 
 ## argument: link to wget checksum
 
-arguments = $(ms_name) $(sbid) $(ra_str) $(dec_str)
+arguments = $(ms_name) $(sbid) $(ra_str) $(dec_str) beammap_SB53093.config
 log = phase_shift_$(Process).log
 output = phase_centre_shift_$(Process).out
 error = phase_centre_shift_$(Process).err
@@ -32,7 +32,7 @@ Requirements=(Target.HasCHTCStaging == true)
 +HasCHTCStaging=true
 # Tell HTCondor what amount of compute resources
 #  each job will need on the computer where it runs.
-transfer_input_files = shift_phase_centre.sh
+transfer_input_files = shift_phase_centre.sh, beammap_SB53093.config, measurement-set-names.txt
 request_cpus = 1
 request_memory = 10GB
 request_disk = 2GB
